@@ -22,7 +22,7 @@ from app.api.public import public_route_viewer,client_router as bookings_router
 
 
 
-from app.api.test import router as test_router
+# from app.api.test import router as test_router
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -32,15 +32,15 @@ from app.api.chat import client_router as chat_client_router
 from app.api.chat import admin_router as admin_chat_router
 
 
-from celery.app import Celery
+# from celery.app import Celery
 
 from app.services.presence_sweeper import presence_sweeper
 from app.core.config import settings
 from app.api.websocket import router as websocket_router
 
-redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
+# redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
 
-celery_app = Celery(__name__, broker=redis_url, backend=redis_url)
+# celery_app = Celery(__name__, broker=redis_url, backend=redis_url)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
