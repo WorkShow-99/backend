@@ -21,6 +21,10 @@ class UserResponse(BaseModel):
     name: str
     email: EmailStr
     is_active: bool
+    is_admin: bool
+
+class GoogleLoginRequest(BaseModel):
+    firebaseToken: str
 
 
 class TokenResponse(BaseModel):
@@ -32,3 +36,8 @@ class TokenResponse(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     refresh_token: str
+
+
+class AccessTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

@@ -13,6 +13,7 @@ engine = create_engine(
     pool_pre_ping=True,
     pool_size=10,                               # Connection pool size (adjust based on traffic)
     max_overflow=20,
+    echo=True,  # Temporary SQL debugging
 )
 
 # engine = create_engine(

@@ -1,6 +1,6 @@
 
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from typing import Annotated
@@ -10,25 +10,31 @@ from app.core.security import verify_password, create_access_token, create_refre
 
 
 
-from fastapi.security import OAuth2PasswordBearer, HTTPBearer ,OAuth2PasswordBearer,HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 
-def get_current_user(
-        credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)],
-        db:Annotated[Session,Depends(get_db)]
+
+
+def admin_get_current_user(
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
+        db: Annotated[Session, Depends(get_db)],
+        admin_access_token: Annotated[str | None, Cookie()] = None,
 ):
-    schema = credentials.scheme
-    token = credentials.credentials
-    print(schema )
-    print(token)
+    token = credentials.credentials if credentials else admin_access_token
+    print(admin_access_token)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
 
     try:
         payload = decode_token(token )
-    except:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
@@ -52,6 +58,9 @@ def get_current_user(
             detail="Invalid token",
         )
     user = db.scalar(select(User).where(User.id == int(user_id)))
+
+    
+
     if not user :
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -66,3 +75,75 @@ def get_current_user(
         )
 
     return user
+
+
+def get_current_user(
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
+        db: Annotated[Session, Depends(get_db)],
+        access_token: Annotated[str | None, Cookie()] = None,
+):
+    token = credentials.credentials if credentials else access_token
+    print(access_token)
+    if not token:
+        
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+
+    try:
+        payload = decode_token(token )
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token",
+        )
+
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token",
+        )
+    if payload.get("type") != "access":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token type",
+        )
+
+    user_id = payload.get("sub")
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token",
+        )
+    user = db.scalar(select(User).where(User.id == int(user_id)))
+
+    
+
+    if not user :
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+        )
+
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Inactive user",
+        )
+
+    return user
+
+
+
+
+def require_admin(
+    current_user: User = Depends(admin_get_current_user),
+) -> User:
+    if not current_user.is_admin:
+        raise HTTPException(
+            status_code=403,
+            detail="Administrator access required",
+        )
+    return current_user

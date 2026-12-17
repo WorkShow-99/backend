@@ -22,11 +22,41 @@ def verify_password(
         hashed_password,
     )
 
+def Creaet_Two_Min_JWT(user_id: int) -> str:
+    from datetime import datetime, timedelta
+    from app.core.security import create_access_token
 
-def create_access_token(user_id: int) -> str:
-    expires_at = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.access_token_expire_minutes
-    )
+    expire = datetime.utcnow() + timedelta(minutes=2)
+    token = jwt.encode(payload={"sub": str(user_id), "type": "access", "exp": expire}, key=settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return token
+
+
+# def create_access_token(user_id: int,expires_at:datetime = datetime.now(timezone.utc) + timedelta(
+#         minutes=settings.access_token_expire_minutes
+#     )) -> str:
+   
+
+#     payload = {
+#         "sub": str(user_id),
+#         "type": "access",
+#         "exp": expires_at,
+#     }
+
+#     return jwt.encode(
+#         payload,
+#         settings.jwt_secret_key,
+#         algorithm=settings.jwt_algorithm,
+#     )
+
+
+def create_access_token(
+    user_id: int,
+    expires_at: datetime | None = None,
+) -> str:
+    if expires_at is None:
+        expires_at = datetime.now(timezone.utc) + timedelta(
+            minutes=settings.access_token_expire_minutes
+        )
 
     payload = {
         "sub": str(user_id),
@@ -60,8 +90,23 @@ def create_refresh_token(user_id: int) -> str:
 
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(
-        token,
-        settings.jwt_secret_key,
-        algorithms=[settings.jwt_algorithm],
-    )
+    try:
+        return jwt.decode(
+            token,
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+        )
+    except jwt.ExpiredSignatureError as exc:
+        raise ValueError("Token has expired") from exc
+
+
+def decode_refresh_token(token: str) -> dict:
+    payload = decode_token(token)
+    if payload.get("type") != "refresh":
+        raise ValueError("Invalid refresh token")
+
+    user_id = payload.get("sub")
+    if not user_id:
+        raise ValueError("Invalid refresh token payload")
+
+    return int(user_id)

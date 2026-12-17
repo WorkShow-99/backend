@@ -12,3 +12,22 @@ htmlcov/
 .venv/
 venv/
 test/
+.env
+.env.example
+
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+serviceFirestore.json
+*serviceAccount*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Celery generated files
+celerybeat-schedule*

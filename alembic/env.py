@@ -13,8 +13,13 @@ from app.database.session import Base
 config = context.config
 
 
-from app.models import User
-
+from app.models import (
+    User,
+    AvailabilitySlot,
+    Booking,
+    Conversation,
+    Message,
+)
 
 
 
