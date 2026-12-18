@@ -20,7 +20,7 @@ from app.api.bookings import (admin_router as admin_bookings_router)
 from app.api.public import public_route_viewer,client_router as bookings_router
 
 
-
+from app.core.redis import redis_client
 
 # from app.api.test import router as test_router
 
@@ -42,6 +42,31 @@ from app.api.websocket import router as websocket_router
 
 # celery_app = Celery(__name__, broker=redis_url, backend=redis_url)
 
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     presence_listener_task = asyncio.create_task(
+#         listen_for_presence_events()
+#     )
+
+#     presence_sweeper_task = asyncio.create_task(
+#         presence_sweeper()
+#     )
+
+#     try:
+#         yield
+
+#     finally:
+#         presence_listener_task.cancel()
+#         presence_sweeper_task.cancel()
+
+#         await asyncio.gather(
+#             presence_listener_task,
+#             presence_sweeper_task,
+#             return_exceptions=True,
+#         )
+
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     presence_listener_task = asyncio.create_task(
@@ -54,7 +79,6 @@ async def lifespan(app: FastAPI):
 
     try:
         yield
-
     finally:
         presence_listener_task.cancel()
         presence_sweeper_task.cancel()
@@ -65,7 +89,7 @@ async def lifespan(app: FastAPI):
             return_exceptions=True,
         )
 
-
+        await redis_client.aclose()
 
 app = FastAPI(
     title="Meet Pritam API",
