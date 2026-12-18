@@ -162,15 +162,6 @@ async def health_check():
     }
 
 
-@app.get("/health/database")
-async def database_health_check():
-    with engine.connect() as connection:
-        result = connection.execute(text("SELECT 1"))
-        return {
-            "status": "ok",
-            "database": "connected",
-            "result": result.scalar(),
-        }
 
 
 @app.get("/health/database")
