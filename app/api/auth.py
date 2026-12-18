@@ -149,7 +149,6 @@ def google_login(
     email = firebase_user.get("email")
     name = firebase_user.get("name") or "Google User"
 
-    print(f"Firebase user: {firebase_user}")
     if not uid or not email:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -164,7 +163,7 @@ def google_login(
 
 
  # 3. Find or create the application user.
-    print('db')
+
     try:
         db_user = db.scalar(
             select(User).where(User.firebase_uid == uid)
@@ -236,7 +235,6 @@ def google_login(
     set_auth_cookies(response, access_token, refresh_token)
 
     # Do not print or return tokens unnecessarily.
-    print("Google login successful for user:", db_user.email)
     return {
         "access_token": access_token,
         "user": {

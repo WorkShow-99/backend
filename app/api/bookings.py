@@ -742,11 +742,7 @@ def expire_pending_bookings(
     This function does not commit; the caller owns the transaction.
     """
 
-    print("this is running")
-    conditions = [
-        Booking.status == "pending",
-        Booking.requested_start_at <= utc_now(),
-    ]
+
 
     if user_id is not None:
         conditions.append(Booking.user_id == user_id)

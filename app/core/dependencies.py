@@ -25,7 +25,7 @@ def admin_get_current_user(
         admin_access_token: Annotated[str | None, Cookie()] = None,
 ):
     token = credentials.credentials if credentials else admin_access_token
-    print(admin_access_token)
+
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -83,9 +83,9 @@ def get_current_user(
         access_token: Annotated[str | None, Cookie()] = None,
 ):
     token = credentials.credentials if credentials else access_token
-    print(access_token)
+
     if not token:
-        
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
