@@ -574,16 +574,24 @@ def refresh_admin_session(
 
 @auth_routerr.post("/logout")
 def logout_admin(response: Response):
-    # Path/samesite/secure must match what admin_set_auth_cookies() used.
-    response.delete_cookie(ADMIN_ACCESS_COOKIE, path="/")
-    # response.delete_cookie(
-    #     ADMIN_ACCESS_COOKIE,
-    #     path="/admin/auth",
-    # )
+    cookie_options = {
+        "secure": settings.app_env == "production",
+        "httponly": True,
+        "samesite": "lax",
+    }
+
+    response.delete_cookie(
+        ADMIN_ACCESS_COOKIE,
+        path="/",
+        **cookie_options,
+    )
+
     response.delete_cookie(
         ADMIN_REFRESH_COOKIE,
         path="/admin/auth",
+        **cookie_options,
     )
+
     return {"detail": "Logged out."}
 
 

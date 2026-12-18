@@ -140,29 +140,37 @@ app.include_router(public_route_viewer, prefix="/public", tags=["Public Availabi
 # app.include_router(test_router)
 
 
-class books:
-    def __init__(self, title: str, author: str, year: int):
-        self.title = title
-        self.author = author
-        self.year = year
+# class books:
+#     def __init__(self, title: str, author: str, year: int):
+#         self.title = title
+#         self.author = author
+#         self.year = year
 
 
 @app.get("/")
 async def root():
     return PlainTextResponse(
-        "Welcome to the Meet Pritam API! Visit /docs for API documentation."
+        "Welcome to the Meet Pritam API!"
     )
 
 
 @app.get("/health")
 async def health_check():
-    return books(
-        title="The Great Gatsby",
-        author="F. Scott Fitzgerald",
-        year=1925,
-    )
+    return {
+        "status": "ok",
+        "service": "Meet Pritam API",
+    }
 
 
+@app.get("/health/database")
+async def database_health_check():
+    with engine.connect() as connection:
+        result = connection.execute(text("SELECT 1"))
+        return {
+            "status": "ok",
+            "database": "connected",
+            "result": result.scalar(),
+        }
 @app.post("/items/{item_id}")
 async def update_item(
     item_id: int,
