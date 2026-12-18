@@ -5,7 +5,7 @@ from starlette.responses import PlainTextResponse
 from sqlalchemy import text
 
 from app.database.session import engine
-from app.schemas.UseFull import Item
+
 import asyncio
 from contextlib import asynccontextmanager
 
@@ -171,17 +171,6 @@ async def database_health_check():
             "database": "connected",
             "result": result.scalar(),
         }
-@app.post("/items/{item_id}")
-async def update_item(
-    item_id: int,
-    item: Item,
-    importance: int = 1,
-):
-    return {
-        "item_id": item_id,
-        "importance": importance,
-        "item": item,
-    }
 
 
 @app.get("/health/database")
