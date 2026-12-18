@@ -1,4 +1,4 @@
-import os
+
 
 from fastapi import FastAPI
 from starlette.responses import PlainTextResponse
@@ -113,7 +113,7 @@ app.include_router(admin_bookings_router)
 app.include_router(public_route_viewer, prefix="/public", tags=["Public Availability"])
 
 # Test endpoints
-app.include_router(test_router)
+# app.include_router(test_router)
 
 
 class books:
